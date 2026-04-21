@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>FlowSuite Pro - Enterprise Work Management Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f9fc;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body.dark-mode {
+            background: #1a1a2e;
+            color: #eee;
+        }
+
+        body.dark-mode .dashboard-sidebar,
+        body.dark-mode .settings-section,
+        body.dark-mode .custom-column,
+        body.dark-mode .task-card {
+            background: #16213e;
+            color: #eee;
+            border-color: #2c3e66;
+        }
+
+        /* Landing Page */
+        .landing-page {
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .pricing-section {
+            padding: 80px 40px;
+            background: #f8f9fc;
+        }
+
+        body.dark-mode .pricing-section {
+            background: #0f0f23;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        body.dark-mode .pricing-card {
+            background: #16213e;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        /* Auth Modal */
+        .auth-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .auth-modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+        }
+
+        body.dark-mode .auth-modal-content {
+            background: #16213e;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e9ecef;
+            color: #1a1f36;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard-sidebar {
+            width: 280px;
+            background: white;
+            position: fixed;
+            height: 100vh;
+            padding: 30px 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow-y: auto;
+            transition: background 0.3s;
+        }
+
+        .dashboard-main {
+            margin-left: 280px;
+            padding: 30px 40px;
+        }
+
+        /* Custom Sections/Columns */
+        .sections-container {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            padding: 20px 0;
+            min-height: 500px;
+        }
+
+        .custom-column {
+            min-width: 320px;
+            background: #f1f3f8;
+            border-radius: 16px;
+            padding: 18px;
+            transition: all 0.2s;
+        }
+
+        .custom-column.drag-over {
+            background: #e0e4f0;
+            transform: scale(1.02);
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding: 0 8px;
+        }
+
+        .column-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: grab;
+            transition: all 0.2s;
+            border-left: 4px solid #667eea;
+            position: relative;
+        }
+
+        .task-card:active {
+            cursor: grabbing;
+        }
+
+        .task-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .task-card:hover {
+            transform: translateX(3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid #10b981;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        body.dark-mode .modal-content {
+            background: #16213e;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-family: inherit;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #0f0f23;
+            color: white;
+            border-color: #2c3e66;
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .danger-zone {
+            border: 2px solid #ef4444;
+            background: #fef2f2;
+        }
+
+        body.dark-mode .danger-zone {
+            background: #2a1a1a;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .comment {
+            background: #f8f9fc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-sidebar {
+                width: 80px;
+                padding: 20px 10px;
+            }
+            .dashboard-main {
+                margin-left: 80px;
+                padding: 20px;
+            }
+            .sidebar-text {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LANDING PAGE SAME AS BEFORE -->
+    <div class="landing-page" id="landingPage">
+        <div class="navbar">
+            <div class="logo">FlowSuite Pro</div>
+            <div>
+                <button class="btn-primary" onclick="showAuthModal('login')">Login</button>
+                <button class="btn-primary" style="margin-left: 10px;" onclick="showAuthModal('signup')">Sign Up</button>
+            </div>
+        </div>
+        <div class="hero">
+            <h1>Enterprise Work Management</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 30px;">Drag, drop, collaborate, and scale your business</p>
+            <button class="btn-primary" style="background: white; color: #667eea;" onclick="showAuthModal('signup')">Start Free Trial →</button>
+        </div>
+        <div class="pricing-section">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 50px;">Simple Pricing</h2>
+            <div class="pricing-grid">
+                <div class="pricing-card"><h3>Basic</h3><div class="price">$29<span style="font-size:1rem;">/mo</span></div><button class="btn-primary" onclick="showAuthModal('signup', 'basic')">Get Started</button></div>
+                <div class="pricing-card" style="border:2px solid #667eea;"><h3>Pro</h3><div class="price">$79<span style="font-size:1rem;">/mo</span></div><button class="btn-primary" onclick="showAuthModal('signup', 'pro')">Start Trial</button></div>
+                <div class="pricing-card"><h3>Enterprise</h3><div class="price">$199<span style="font-size:1rem;">/mo</span></div><button class="btn-primary" onclick="showAuthModal('signup', 'enterprise')">Contact Sales</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="authModal" class="auth-modal">
+        <div class="auth-modal-content">
+            <div id="loginForm">
+                <h2>Login</h2>
+                <input type="email" id="loginEmail" placeholder="Email">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button class="btn-primary" style="width:100%;" onclick="handleLogin()">Login</button>
+                <p style="text-align:center; margin-top:20px;">Demo: demo@flowsuite.com / demo123</p>
+            </div>
+            <div id="signupForm" style="display:none;">
+                <h2>Start Free Trial</h2>
+                <input type="text" id="signupBusiness" placeholder="Business Name">
+                <input type="email" id="signupEmail" placeholder="Email">
+                <input type="password" id="signupPassword" placeholder="Password">
+                <select id="signupPlanSelect"><option value="basic">Basic - $29/mo</option><option value="pro" selected>Pro - $79/mo</option><option value="enterprise">Enterprise - $199/mo</option></select>
+                <button class="btn-primary" style="width:100%;" onclick="handleSignup()">Start 14-Day Trial</button>
+            </div>
+            <button onclick="closeAuthModal()" style="margin-top:20px; width:100%; padding:10px; background:#e9ecef; border:none; border-radius:12px; cursor:pointer;">Close</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-sidebar">
+            <div style="text-align:center; margin-bottom:30px;">
+                <i class="fas fa-rocket" style="font-size:2rem; background:linear-gradient(135deg,#667eea,#764ba2); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"></i>
+                <div style="font-weight:700;">FlowSuite Pro</div>
+            </div>
+            <div class="nav-item" style="padding:12px; margin:8px 0; border-radius:12px; cursor:pointer; background:#f0f2f5;" onclick="switchView('board')"><i class="fas fa-columns"></i> <span class="sidebar-text"> Board</span></div>
+            <div class="nav-item" style="padding:12px; margin:8px 0; border-radius:12px; cursor:pointer;" onclick="switchView('timeline')"><i class="fas fa-chart-line"></i> <span class="sidebar-text"> Timeline</span></div>
+            <div class="nav-item" style="padding:12px; margin:8px 0; border-radius:12px; cursor:pointer;" onclick="switchView('analytics')"><i class="fas fa-chart-pie"></i> <span class="sidebar-text"> Analytics</span></div>
+            <div class="nav-item" style="padding:12px; margin:8px 0; border-radius:12px; cursor:pointer;" onclick="switchView('settings')"><i class="fas fa-cog"></i> <span class="sidebar-text"> Settings</span></div>
+            <div class="nav-item" style="padding:12px; margin:8px 0; border-radius:12px; cursor:pointer;" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> <span class="sidebar-text"> Dark Mode</span></div>
+            <div style="position:absolute; bottom:30px; left:20px; right:20px;">
+                <button onclick="logout()" style="width:100%; padding:10px; background:#ef4444; color:white; border:none; border-radius:12px; cursor:pointer;"><i class="fas fa-sign-out-alt"></i> <span class="sidebar-text"> Logout</span></button>
+            </div>
+        </div>
+
+        <div class="dashboard-main">
+            <div style="background:white; padding:20px; border-radius:16px; margin-bottom:25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                <div><h2 id="businessName"></h2><p id="businessPlan" style="color:#6c757d; margin-top:5px;"></p></div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="searchTasks" placeholder="🔍 Search tasks..." style="width:200px;" onkeyup="filterTasks()">
+                    <button class="btn-primary" onclick="exportToCSV()"><i class="fas fa-download"></i> Export</button>
+                    <button class="btn-primary" onclick="showCreateTaskModal()"><i class="fas fa-plus"></i> New Task</button>
+                    <button class="btn-secondary" onclick="showAddSectionModal()"><i class="fas fa-layer-group"></i> Add Section</button>
+                </div>
+            </div>
+            <div id="dashboardContent"></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="addSectionModal" class="modal"><div class="modal-content"><h3>Add New Section</h3><input type="text" id="newSectionName" placeholder="Section name"><select id="newSectionColor"><option value="#667eea">Purple</option><option value="#10b981">Green</option><option value="#f59e0b">Orange</option></select><button class="btn-primary" onclick="addNewSection()">Add</button><button class="btn-secondary" onclick="closeAddSectionModal()">Cancel</button></div></div>
+    
+    <div id="taskDetailModal" class="modal"><div class="modal-content" id="taskDetailContent"></div></div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('flowsuite_users') || '[]');
+        let currentUser = null;
+        let chartInstance = null;
+        let currentView = 'board';
+        let searchTerm = '';
+
+        if (users.length === 0) {
+            users.push({
+                id: 1, businessName: "Demo Business", email: "demo@flowsuite.com", password: "demo123", plan: "pro",
+                trialEnds: new Date(Date.now() + 14*24*60*60*1000).toISOString(),
+                sections: [{ id: "sec1", name: "📋 To Do", color: "#667eea", order: 0 }, { id: "sec2", name: "⚡ In Progress", color: "#f59e0b", order: 1 }, { id: "sec3", name: "✅ Done", color: "#10b981", order: 2 }],
+                tasks: [
+                    { id: 1, title: "Welcome to FlowSuite Pro!", description: "Drag me to other sections! ➡️", priority: "high", assignee: "Demo Team", dueDate: "2026-05-01", sectionId: "sec1", comments: [], createdAt: new Date().toISOString() },
+                    { id: 2, title: "Create custom sections", description: "Click 'Add Section' to organize your workflow", priority: "medium", assignee: "Admin", dueDate: "2026-04-28", sectionId: "sec2", comments: [], createdAt: new Date().toISOString() },
+                    { id: 3, title: "Try drag and drop", description: "Grab any task and move it between sections", priority: "low", assignee: "Team", dueDate: "2026-04-25", sectionId: "sec3", comments: [], createdAt: new Date().toISOString() }
+                ],
+                nextTaskId: 4, nextSectionId: 4,
+                activityLog: [{ action: "Welcome to FlowSuite Pro!", date: new Date().toISOString() }]
+            });
+            localStorage.setItem('flowsuite_users', JSON.stringify(users));
+        }
+
+        function showNotification(msg, type = 'success') {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.style.borderLeftColor = type === 'success' ? '#10b981' : '#ef4444';
+            notif.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${msg}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        function showAuthModal(type, plan = null) {
+            document.getElementById('authModal').style.display = 'flex';
+            if (type === 'login') { document.getElementById('loginForm').style.display = 'block'; document.getElementById('signupForm').style.display = 'none'; }
+            else { document.getElementById('loginForm').style.display = 'none'; document.getElementById('signupForm').style.display = 'block'; if (plan) document.getElementById('signupPlanSelect').value = plan; }
+        }
+        function closeAuthModal() { document.getElementById('authModal').style.display = 'none'; }
+
+        function handleSignup() {
+            const businessName = document.getElementById('signupBusiness').value, email = document.getElementById('signupEmail').value, password = document.getElementById('signupPassword').value, plan = document.getElementById('signupPlanSelect').value;
+            if (!businessName || !email || !password) return alert('Please fill all fields');
+            if (users.find(u => u.email === email)) return alert('Email already registered');
+            const newUser = { id: users.length + 1, businessName, email, password, plan, trialEnds: new Date(Date.now() + 14*24*60*60*1000).toISOString(), sections: [{ id: "sec1", name: "📋 To Do", color: "#667eea", order: 0 }, { id: "sec2", name: "⚡ In Progress", color: "#f59e0b", order: 1 }, { id: "sec3", name: "✅ Done", color: "#10b981", order: 2 }], tasks: [{ id: 1, title: "Welcome to FlowSuite Pro!", description: "Start by adding tasks", priority: "high", assignee: businessName, dueDate: new Date(Date.now() + 7*24*60*60*1000).toISOString().split('T')[0], sectionId: "sec1", comments: [], createdAt: new Date().toISOString() }], nextTaskId: 2, nextSectionId: 4, activityLog: [{ action: "Account created", date: new Date().toISOString() }] };
+            users.push(newUser); localStorage.setItem('flowsuite_users', JSON.stringify(users)); alert('Account created! Please login.'); showAuthModal('login');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value, password = document.getElementById('loginPassword').value, user = users.find(u => u.email === email && u.password === password);
+            if (!user) return alert('Invalid credentials. Try demo@flowsuite.com / demo123');
+            currentUser = user; document.getElementById('landingPage').style.display = 'none'; document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('businessName').innerHTML = currentUser.businessName; document.getElementById('businessPlan').innerHTML = `${currentUser.plan.toUpperCase()} Plan • Trial ends ${new Date(currentUser.trialEnds).toLocaleDateString()}`;
+            switchView('board'); closeAuthModal();
+        }
+
+        function logout() { currentUser = null; document.getElementById('landingPage').style.display = 'block'; document.getElementById('dashboard').style.display = 'none'; }
+        function saveUserData() { const index = users.findIndex(u => u.id === currentUser.id); if (index !== -1) { users[index] = currentUser; localStorage.setItem('flowsuite_users', JSON.stringify(users)); } }
+        function addActivityLog(action) { currentUser.activityLog.unshift({ action, date: new Date().toISOString() }); if (currentUser.activityLog.length > 50) currentUser.activityLog.pop(); saveUserData(); }
+
+        function filterTasks() { searchTerm = document.getElementById('searchTasks')?.value.toLowerCase() || ''; renderBoard(); }
+
+        function renderBoard() {
+            const container = document.getElementById('dashboardContent');
+            const sortedSections = [...currentUser.sections].sort((a,b) => a.order - b.order);
+            let html = `<div class="sections-container">`;
+            sortedSections.forEach(section => {
+                let sectionTasks = currentUser.tasks.filter(t => t.sectionId === section.id);
+                if (searchTerm) sectionTasks = sectionTasks.filter(t => t.title.toLowerCase().includes(searchTerm) || t.description.toLowerCase().includes(searchTerm));
+                const progress = sectionTasks.length ? (sectionTasks.filter(t => t.status === 'done' || t.priority === 'low').length / sectionTasks.length) * 100 : 0;
+                html += `<div class="custom-column" data-section-id="${section.id}" style="border-top: 4px solid ${section.color};" ondragover="event.preventDefault()" ondrop="dropTask(event, '${section.id}')">
+                    <div class="column-header"><span class="column-title">${escapeHtml(section.name)} <span style="font-size:12px;">(${sectionTasks.length})</span></span>
+                    <div><button onclick="editSection('${section.id}')" style="background:none; border:none; cursor:pointer;"><i class="fas fa-edit"></i></button>
+                    <button onclick="deleteSection('${section.id}')" style="background:none; border:none; cursor:pointer; color:#ef4444;"><i class="fas fa-trash"></i></button></div></div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%;"></div></div>
+                    <div class="task-list" data-section-id="${section.id}">`;
+                sectionTasks.forEach(task => {
+                    const priorityColor = task.priority === "high" ? "#ef4444" : task.priority === "medium" ? "#f59e0b" : "#10b981";
+                    html += `<div class="task-card" draggable="true" data-task-id="${task.id}" style="border-left-color: ${section.color};" ondragstart="dragStart(event)" ondragend="dragEnd(event)" onclick="showTaskDetail(${task.id})">
+                        <div style="display:flex; justify-content:space-between;"><strong>${escapeHtml(task.title)}</strong><span style="background:${priorityColor}; color:white; padding:2px 8px; border-radius:20px; font-size:11px;">${task.priority}</span></div>
+                        <div style="font-size:13px; color:#6c757d; margin:8px 0;">${escapeHtml(task.description.substring(0, 60))}</div>
+                        <div style="display:flex; justify-content:space-between; font-size:12px;"><span><i class="fas fa-user"></i> ${escapeHtml(task.assignee)}</span><span><i class="fas fa-calendar"></i> ${task.dueDate || "No date"}</span>
+                        <span><i class="fas fa-comment"></i> ${task.comments?.length || 0}</span></div></div>`;
+                });
+                html += `</div></div>`;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        let draggedTaskId = null;
+        function dragStart(e) { draggedTaskId = e.target.closest('.task-card')?.getAttribute('data-task-id'); e.dataTransfer.setData('text/plain', draggedTaskId); e.target.closest('.task-card')?.classList.add('dragging'); }
+        function dragEnd(e) { document.querySelectorAll('.task-card').forEach(c => c.classList.remove('dragging')); draggedTaskId = null; }
+        function dropTask(e, newSectionId) { e.preventDefault(); const taskId = draggedTaskId || e.dataTransfer.getData('text/plain'); if (!taskId) return; const task = currentUser.tasks.find(t => t.id == taskId); if (task && task.sectionId !== newSectionId) { const oldSection = currentUser.sections.find(s => s.id === task.sectionId); const newSection = currentUser.sections.find(s => s.id === newSectionId); task.sectionId = newSectionId; addActivityLog(`Moved "${task.title}" from ${oldSection?.name} to ${newSection?.name}`); saveUserData(); showNotification(`✅ Moved to ${newSection?.name}`); renderBoard(); } }
+
+        function showTaskDetail(taskId) {
+            const task = currentUser.tasks.find(t => t.id == taskId); if (!task) return;
+            const modal = document.getElementById('taskDetailModal'); const content = document.getElementById('taskDetailContent');
+            content.innerHTML = `<h3>${escapeHtml(task.title)}</h3><p><strong>Description:</strong> ${escapeHtml(task.description)}</p><p><strong>Priority:</strong> ${task.priority}</p><p><strong>Assignee:</strong> ${task.assignee}</p><p><strong>Due Date:</strong> ${task.dueDate}</p><h4>Comments</h4><div id="commentsList">${task.comments?.map(c => `<div class="comment"><strong>${escapeHtml(c.user)}</strong><br>${escapeHtml(c.text)}<br><small>${new Date(c.date).toLocaleString()}</small></div>`).join('') || '<p>No comments yet</p>'}</div><textarea id="newComment" placeholder="Add a comment..."></textarea><button class="btn-primary" onclick="addComment(${task.id})">Add Comment</button><br><br><button class="btn-secondary" onclick="closeTaskDetail()">Close</button>`;
+            modal.style.display = 'flex';
+        }
+        function closeTaskDetail() { document.getElementById('taskDetailModal').style.display = 'none'; }
+        function addComment(taskId) { const comment = document.getElementById('newComment')?.value; if (!comment) return; const task = currentUser.tasks.find(t => t.id == taskId); if (task) { if (!task.comments) task.comments = []; task.comments.push({ user: currentUser.businessName, text: comment, date: new Date().toISOString() }); saveUserData(); addActivityLog(`Commented on "${task.title}"`); showNotification('💬 Comment added'); showTaskDetail(taskId); } }
+
+        function renderTimeline() {
+            const container = document.getElementById('dashboardContent');
+            let html = `<div style="background:white; border-radius:20px; padding:30px;"><h3>Project Timeline</h3>`;
+            const sorted = [...currentUser.tasks].sort((a,b) => (a.dueDate || '9999') - (b.dueDate || '9999'));
+            sorted.forEach(task => { const section = currentUser.sections.find(s => s.id === task.sectionId); html += `<div style="display:flex; gap:20px; padding:15px; border-bottom:1px solid #e9ecef;"><div style="min-width:200px;"><strong>${escapeHtml(task.title)}</strong></div><div style="flex:1;">${task.assignee}</div><div>${task.dueDate || 'No date'}</div><div><span style="background:${section?.color}; color:white; padding:4px 12px; border-radius:20px;">${section?.name}</span></div></div>`; });
+            html += `</div>`; container.innerHTML = html;
+        }
+
+        function renderAnalytics() {
+            const container = document.getElementById('dashboardContent');
+            const stats = currentUser.sections.map(s => ({ name: s.name, count: currentUser.tasks.filter(t => t.sectionId === s.id).length, color: s.color }));
+            container.innerHTML = `<div style="background:white; border-radius:20px; padding:30px;"><h3>Analytics</h3><canvas id="analyticsChart" style="max-height:400px; margin:30px 0;"></canvas><div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px;">${stats.map(s => `<div style="text-align:center; padding:20px; background:${s.color}20; border-radius:16px;"><h4>${s.name}</h4><div style="font-size:2rem;">${s.count}</div></div>`).join('')}</div></div>`;
+            setTimeout(() => { const ctx = document.getElementById('analyticsChart')?.getContext('2d'); if (ctx) { if (chartInstance) chartInstance.destroy(); chartInstance = new Chart(ctx, { type: 'bar', data: { labels: stats.map(s => s.name), datasets: [{ label: 'Tasks', data: stats.map(s => s.count), backgroundColor: stats.map(s => s.color), borderRadius: 8 }] }, options: { responsive: true } }); } }, 100);
+        }
+
+        function renderSettings() {
+            const container = document.getElementById('dashboardContent');
+            container.innerHTML = `<div class="settings-section"><h3>Business Info</h3><p><strong>${currentUser.businessName}</strong></p><p>${currentUser.email}</p><p>Plan: ${currentUser.plan.toUpperCase()}</p><button class="btn-primary" onclick="upgradePlan()">Upgrade Plan</button></div>
+            <div class="settings-section"><h3>Team Management</h3><input type="email" id="inviteEmail" placeholder="team@example.com"><button class="btn-primary" onclick="inviteTeamMember()">Invite</button></div>
+            <div class="settings-section"><h3>Activity Log</h3>${currentUser.activityLog?.slice(0,20).map(l => `<div style="padding:10px; border-bottom:1px solid #e9ecef;"><small>${new Date(l.date).toLocaleString()}</small><div>${l.action}</div></div>`).join('')}</div>
+            <div class="settings-section danger-zone"><h3 style="color:#ef4444;">Danger Zone</h3><button onclick="cancelPlan()" style="background:#ef4444; color:white; padding:12px 24px; border:none; border-radius:40px;">Cancel Plan & Delete Data</button></div>`;
+        }
+
+        function addNewSection() { const name = document.getElementById('newSectionName').value, color = document.getElementById('newSectionColor').value; if (!name) return; currentUser.sections.push({ id: `sec${currentUser.nextSectionId++}`, name, color, order: currentUser.sections.length }); addActivityLog(`Added section: ${name}`); saveUserData(); closeAddSectionModal(); renderBoard(); }
+        function editSection(id) { const section = currentUser.sections.find(s => s.id === id); const newName = prompt('Edit section name:', section.name); if (newName) { section.name = newName; saveUserData(); renderBoard(); } }
+        function deleteSection(id) { const section = currentUser.sections.find(s => s.id === id); if (confirm(`Delete "${section.name}"?`)) { currentUser.sections = currentUser.sections.filter(s => s.id !== id); currentUser.tasks.forEach(t => { if (t.sectionId === id && currentUser.sections[0]) t.sectionId = currentUser.sections[0].id; }); addActivityLog(`Deleted section: ${section.name}`); saveUserData(); renderBoard(); } }
+        function showCreateTaskModal() { const title = prompt('Task title:'); if (!title) return; const desc = prompt('Description:') || ''; const priority = prompt('Priority (high/medium/low):', 'medium'); const assignee = prompt('Assignee:', currentUser.businessName); const dueDate = prompt('Due date (YYYY-MM-DD):', new Date(Date.now()+7*24*60*60*1000).toISOString().split('T')[0]); const firstSection = currentUser.sections[0]?.id; currentUser.tasks.push({ id: currentUser.nextTaskId++, title, description: desc, priority, assignee, dueDate, sectionId: firstSection, comments: [], createdAt: new Date().toISOString() }); addActivityLog(`Created task: ${title}`); saveUserData(); renderBoard(); showNotification(`✨ "${title}" created`); }
+        function editTask(id) { const task = currentUser.tasks.find(t => t.id === id); const newTitle = prompt('Title:', task.title); if (newTitle) task.title = newTitle; const newPriority = prompt('Priority:', task.priority); if (newPriority) task.priority = newPriority; saveUserData(); renderBoard(); }
+        function deleteTask(id) { const task = currentUser.tasks.find(t => t.id === id); if (confirm(`Delete "${task?.title}"?`)) { currentUser.tasks = currentUser.tasks.filter(t => t.id !== id); addActivityLog(`Deleted task: ${task?.title}`); saveUserData(); renderBoard(); showNotification(`🗑️ Deleted task`); } }
+        function upgradePlan() { const newPlan = prompt('Upgrade to: basic, pro, enterprise', 'pro'); if (newPlan && ['basic','pro','enterprise'].includes(newPlan.toLowerCase())) { currentUser.plan = newPlan.toLowerCase(); currentUser.trialEnds = new Date(Date.now()+30*24*60*60*1000).toISOString(); addActivityLog(`Upgraded to ${newPlan} plan`); saveUserData(); renderSettings(); showNotification(`🎉 Upgraded to ${newPlan}!`); } }
+        function cancelPlan() { if (confirm('Delete ALL data? Type DELETE')) { if (prompt('Type DELETE') === 'DELETE') { users = users.filter(u => u.id !== currentUser.id); localStorage.setItem('flowsuite_users', JSON.stringify(users)); alert('Account deleted'); logout(); } } }
+        function inviteTeamMember() { const email = document.getElementById('inviteEmail')?.value; if (email) { showNotification(`📧 Invitation sent to ${email}`); addActivityLog(`Invited: ${email}`); document.getElementById('inviteEmail').value = ''; } }
+        function exportToCSV() { let csv = "Title,Description,Priority,Assignee,Due Date,Section\n"; currentUser.tasks.forEach(t => { const section = currentUser.sections.find(s => s.id === t.sectionId); csv += `"${t.title}","${t.description}",${t.priority},${t.assignee},${t.dueDate},${section?.name}\n`; }); const blob = new Blob([csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `flowsuite_export_${new Date().toISOString().split('T')[0]}.csv`; a.click(); showNotification('📊 CSV exported!'); }
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); localStorage.setItem('darkMode', document.body.classList.contains('dark-mode')); showNotification('🌓 Theme toggled'); }
+        function switchView(view) { currentView = view; if (view === 'board') renderBoard(); else if (view === 'timeline') renderTimeline(); else if (view === 'analytics') renderAnalytics(); else if (view === 'settings') renderSettings(); }
+        function closeAddSectionModal() { document.getElementById('addSectionModal').style.display = 'none'; }
+        function showAddSectionModal() { document.getElementById('addSectionModal').style.display = 'flex'; }
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+        if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark-mode');
+        if (localStorage.getItem('currentUser')) { const saved = JSON.parse(localStorage.getItem('currentUser')); const user = users.find(u => u.id === saved.id); if (user) { currentUser = user; document.getElementById('landingPage').style.display = 'none'; document.getElementById('dashboard').style.display = 'block'; document.getElementById('businessName').innerHTML = currentUser.businessName; document.getElementById('businessPlan').innerHTML = `${currentUser.plan.toUpperCase()} Plan`; switchView('board'); } }
+    </script>
+</body>
+</html>
